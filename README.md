@@ -21,7 +21,7 @@ This mod adds nothing other than blocks, no new functionality is added, for exam
   I will most likely add more player heads of other YouTubers in a future update, but for now it includes these:
   - NathanLive
   - CubixTube
-  - mrTickles_ (me)
+  - mrTickles_
 
 Suggest new player heads at [the issue tracker](https://github.com/genizy/is-it-verity/issues)
   
