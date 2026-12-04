@@ -1,6 +1,7 @@
 package breadbb.is_it_verity.obesity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -38,7 +39,7 @@ public class ObesityFillerBlock extends Block {
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (!level.isClientSide && player.isCreative()) {
+		if (!level.isClientSide() && player.isCreative()) {
 			BlockPos base = base(state, pos);
 
 			if (level.getBlockState(base).getBlock() instanceof ObesityBlock) {
@@ -50,11 +51,7 @@ public class ObesityFillerBlock extends Block {
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
-		super.onRemove(state, level, pos, replacement, moved);
-		if (level.isClientSide || state.is(replacement.getBlock())) {
-			return;
-		}
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
 		BlockPos base = base(state, pos);
 
 		if (level.getBlockState(base).getBlock() instanceof ObesityBlock) {

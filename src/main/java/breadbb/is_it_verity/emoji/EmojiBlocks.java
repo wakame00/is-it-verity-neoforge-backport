@@ -64,7 +64,7 @@ public final class EmojiBlocks {
 	}
 
 	private static DeferredBlock<Block> register(String name) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new Block(settings()));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, id -> new Block(settings().setId(ResourceKey.create(Registries.BLOCK, id))));
 
 		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
@@ -76,7 +76,7 @@ public final class EmojiBlocks {
 		ResourceKey<CreativeModeTab> tabKey =
 				ResourceKey.create(Registries.CREATIVE_MODE_TAB, Is_it_verity.id(key));
 
-		Is_it_verity.TABS.register(tabKey.location().getPath(), () -> CreativeModeTab.builder()
+		Is_it_verity.TABS.register(tabKey.identifier().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup." + Is_it_verity.MOD_ID + "." + key))
 				.icon(() -> new ItemStack(blocks.get(0).get()))
 				.displayItems((context, entries) -> {

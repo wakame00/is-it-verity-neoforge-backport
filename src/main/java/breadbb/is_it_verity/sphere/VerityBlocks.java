@@ -59,7 +59,7 @@ public final class VerityBlocks {
 	}
 
 	public static DeferredBlock<Block> register(String name, BlockBehaviour.Properties settings) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new VerityBlock(settings));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, id -> new VerityBlock(settings.setId(ResourceKey.create(Registries.BLOCK, id))));
 
 		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
@@ -68,7 +68,7 @@ public final class VerityBlocks {
 	}
 
 	public static DeferredBlock<Block> registerObesity(String name, int size) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new ObesityBlock(defaultSettings(), size));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, id -> new ObesityBlock(defaultSettings().setId(ResourceKey.create(Registries.BLOCK, id)), size));
 
 		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
@@ -77,7 +77,7 @@ public final class VerityBlocks {
 	}
 
 	public static DeferredBlock<Block> registerFiller(String name) {
-		return Is_it_verity.BLOCKS.register(name, () -> new ObesityFillerBlock(BlockBehaviour.Properties.of()
+		return Is_it_verity.BLOCKS.register(name, id -> new ObesityFillerBlock(BlockBehaviour.Properties.of()
 						.strength(1.0F)
 						.sound(SoundType.STONE)
 						.noOcclusion()
@@ -85,7 +85,7 @@ public final class VerityBlocks {
 						.isSuffocating((state, level, pos) -> false)
 						.isViewBlocking((state, level, pos) -> false)
 						.noLootTable()
-						.pushReaction(PushReaction.BLOCK)));
+						.pushReaction(PushReaction.BLOCK).setId(ResourceKey.create(Registries.BLOCK, id))));
 	}
 
 	public static BlockBehaviour.Properties defaultSettings() {
@@ -100,7 +100,7 @@ public final class VerityBlocks {
 	}
 
 	public static void init() {
-		Is_it_verity.TABS.register(TAB.location().getPath(), () -> CreativeModeTab.builder()
+		Is_it_verity.TABS.register(TAB.identifier().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.is_it_verity.is_it_verity"))
 				.icon(() -> new ItemStack(VERITY_BLOCK.get()))
 				.displayItems((context, entries) -> {

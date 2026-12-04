@@ -6,10 +6,11 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.util.GsonHelper;
 import breadbb.is_it_verity.client.VerityGeometry;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import net.neoforged.neoforge.client.model.UnbakedModelLoader;
+import net.neoforged.neoforge.client.model.StandardModelParameters;
 
 
-public class MeshModelDeserializer implements IGeometryLoader<VerityGeometry> {
+public class MeshModelDeserializer implements UnbakedModelLoader<VerityGeometry> {
 	public static final String TEXTURE_SLOT = "skin";
 
 	@Override
@@ -21,6 +22,6 @@ public class MeshModelDeserializer implements IGeometryLoader<VerityGeometry> {
 			triangles[index] = numbers.get(index).getAsFloat();
 		}
 
-        return new VerityGeometry(new MeshGeometry(TEXTURE_SLOT, triangles)::emit);
+        return new VerityGeometry(StandardModelParameters.parse(json, context), new MeshGeometry(TEXTURE_SLOT, triangles)::emit);
     }
 }

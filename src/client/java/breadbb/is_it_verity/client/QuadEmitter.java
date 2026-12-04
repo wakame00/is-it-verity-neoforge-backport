@@ -1,22 +1,23 @@
 package breadbb.is_it_verity.client;
 
 import java.util.Arrays;
-import java.util.function.Function;
 
 import org.joml.Vector3f;
 import com.mojang.math.Transformation;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.SimpleBakedModel;
+import net.minecraft.client.renderer.block.model.TextureSlots;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.pipeline.QuadBakingVertexConsumer;
 
 public final class QuadEmitter {
-    private final IGeometryBakingContext context;
-    private final Function<Material, TextureAtlasSprite> sprites;
+    private final TextureSlots slots;
+    private final ModelBaker bakerContext;
+    private final ModelDebugName modelName;
     private final Transformation rotation;
-    private final SimpleBakedModel.Builder model;
+    private final QuadCollection.Builder model;
     private final QuadBakingVertexConsumer baker = new QuadBakingVertexConsumer();
     private final Vector3f[] positions = new Vector3f[4];
     private final Vector3f[] normals = new Vector3f[4];
@@ -24,10 +25,11 @@ public final class QuadEmitter {
     private final float[] v = new float[4];
     private final int[] colors = new int[4];
 
-    public QuadEmitter(IGeometryBakingContext context, Function<Material, TextureAtlasSprite> sprites,
-            Transformation rotation, SimpleBakedModel.Builder model) {
-        this.context = context;
-        this.sprites = sprites;
+    public QuadEmitter(TextureSlots slots, ModelBaker bakerContext, ModelDebugName modelName,
+            Transformation rotation, QuadCollection.Builder model) {
+        this.slots = slots;
+        this.bakerContext = bakerContext;
+        this.modelName = modelName;
         this.rotation = rotation;
         this.model = model;
         Arrays.fill(colors, -1);
@@ -37,11 +39,11 @@ public final class QuadEmitter {
     }
 
     public TextureAtlasSprite sprite(String slot) {
-        return sprites.apply(context.getMaterial(slot));
+        return bakerContext.sprites().resolveSlot(slots, slot, modelName);
     }
 
     public TextureAtlasSprite sprite(String slot, TextureAtlasSprite fallback) {
-        return context.hasMaterial(slot) ? sprite(slot) : fallback;
+        return slots.getMaterial(slot) != null ? sprite(slot) : fallback;
     }
 
     public QuadEmitter pos(int index, float x, float y, float z) {
@@ -83,7 +85,7 @@ public final class QuadEmitter {
                     .setColor(color >> 16 & 255, color >> 8 & 255, color & 255, color >>> 24)
                     .setUv(sprite.getU(u[index]), sprite.getV(v[index]));
         }
-        baker.setDirection(Direction.getNearest(averageNormal.x, averageNormal.y, averageNormal.z));
+        baker.setDirection(Direction.getApproximateNearest(averageNormal.x, averageNormal.y, averageNormal.z));
         model.addUnculledFace(baker.bakeQuad());
         Arrays.fill(colors, -1);
     }

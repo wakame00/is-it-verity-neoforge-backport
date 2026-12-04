@@ -48,7 +48,7 @@ public final class PlayerBlocks {
 	}
 
 	public static DeferredBlock<Block> register(String name, BlockBehaviour.Properties settings) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new Block(settings));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, id -> new Block(settings.setId(ResourceKey.create(Registries.BLOCK, id))));
 
 		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
@@ -67,7 +67,7 @@ public final class PlayerBlocks {
 	}
 
 	public static void init() {
-		Is_it_verity.TABS.register(TAB.location().getPath(), () -> CreativeModeTab.builder()
+		Is_it_verity.TABS.register(TAB.identifier().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.is_it_verity.player_blocks"))
 				.icon(() -> new ItemStack(CUBIX_TUBE.get()))
 				.displayItems((context, entries) -> {

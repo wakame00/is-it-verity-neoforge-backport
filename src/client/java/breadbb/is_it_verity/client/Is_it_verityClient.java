@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 @EventBusSubscriber(modid = Is_it_verity.MOD_ID, value = Dist.CLIENT)
 public final class Is_it_verityClient {
     @SubscribeEvent
-    public static void registerLoaders(ModelEvent.RegisterGeometryLoaders event) {
+    public static void registerLoaders(ModelEvent.RegisterLoaders event) {
         event.register(Is_it_verity.id("mesh"), new MeshModelDeserializer());
         event.register(Is_it_verity.id("sphere"), new SphereModelDeserializer());
     }

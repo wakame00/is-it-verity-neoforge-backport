@@ -37,9 +37,9 @@ public final class GdFaceBlocks {
 	public static final DeferredBlock<Block> EXTREME_DEMON = register("gd_extreme_demon", 108);
 
 	public static final java.util.function.Supplier<BlockEntityType<GdFaceBlockEntity>> BLOCK_ENTITY =
-			Is_it_verity.BLOCK_ENTITIES.register("gd_face", () -> BlockEntityType.Builder.of(
+			Is_it_verity.BLOCK_ENTITIES.register("gd_face", () -> new BlockEntityType<>(
 					GdFaceBlockEntity::new, REGISTERED.stream().map(DeferredBlock::get).toArray(Block[]::new)
-			).build(null));
+			));
 
 	private GdFaceBlocks() {
 	}
@@ -53,7 +53,7 @@ public final class GdFaceBlocks {
 		var id = Is_it_verity.id(name);
 		var sound = Is_it_verity.SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
 
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new GdFaceBlock(settings, sound, soundTicks));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, blockId -> new GdFaceBlock(settings.setId(ResourceKey.create(Registries.BLOCK, blockId)), sound, soundTicks));
 
 		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
@@ -73,7 +73,7 @@ public final class GdFaceBlocks {
 	}
 
 	public static void init() {
-		Is_it_verity.TABS.register(TAB.location().getPath(), () -> CreativeModeTab.builder()
+		Is_it_verity.TABS.register(TAB.identifier().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.is_it_verity.gd_faces"))
 				.icon(() -> new ItemStack(EXTREME_DEMON.get()))
 				.displayItems((context, entries) -> {

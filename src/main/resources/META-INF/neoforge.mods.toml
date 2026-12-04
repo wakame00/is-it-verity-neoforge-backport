@@ -1,5 +1,3 @@
-modLoader="javafml"
-loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="is_it_verity"
@@ -11,12 +9,12 @@ logoFile="assets/is_it_verity/icon.png"
 [[dependencies.is_it_verity]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.268,21.2)"
+versionRange="[21.11.48,21.12)"
 ordering="NONE"
 side="BOTH"
 [[dependencies.is_it_verity]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1]"
+versionRange="[1.21.11]"
 ordering="NONE"
 side="BOTH"

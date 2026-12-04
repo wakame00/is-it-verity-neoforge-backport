@@ -1,26 +1,31 @@
 package breadbb.is_it_verity.client;
 
 import java.util.function.Consumer;
-import java.util.function.Function;
 
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.SimpleBakedModel;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import net.minecraft.client.resources.model.QuadCollection;
+import net.minecraft.client.resources.model.UnbakedGeometry;
+import net.neoforged.neoforge.client.model.AbstractUnbakedModel;
+import net.neoforged.neoforge.client.model.StandardModelParameters;
 
-public record VerityGeometry(Consumer<QuadEmitter> geometry) implements IUnbakedGeometry<VerityGeometry> {
+public final class VerityGeometry extends AbstractUnbakedModel {
+    private final Consumer<QuadEmitter> geometry;
+
+    public VerityGeometry(StandardModelParameters parameters, Consumer<QuadEmitter> geometry) {
+        super(parameters);
+        this.geometry = geometry;
+    }
+
     @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
-            Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides) {
-        var model = new SimpleBakedModel.Builder(false, context.useBlockLight(),
-                context.isGui3d(), context.getTransforms(), overrides);
-        model.particle(sprites.apply(context.getMaterial("particle")));
-        geometry.accept(new QuadEmitter(context, sprites, state.getRotation(), model));
-        return model.build();
+    public Boolean ambientOcclusion() {
+        return Boolean.TRUE.equals(super.ambientOcclusion());
+    }
+
+    @Override
+    public UnbakedGeometry geometry() {
+        return (slots, baker, state, name) -> {
+            var model = new QuadCollection.Builder();
+            geometry.accept(new QuadEmitter(slots, baker, name, state.transformation(), model));
+            return model.build();
+        };
     }
 }

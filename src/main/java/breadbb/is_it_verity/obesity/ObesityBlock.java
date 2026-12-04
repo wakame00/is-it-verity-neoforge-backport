@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -48,7 +49,7 @@ public class ObesityBlock extends Block {
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			return;
 		}
 
@@ -61,11 +62,7 @@ public class ObesityBlock extends Block {
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
-		super.onRemove(state, level, pos, replacement, moved);
-		if (level.isClientSide || state.is(replacement.getBlock())) {
-			return;
-		}
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
 		for (BlockPos part : parts(pos)) {
 			BlockState found = level.getBlockState(part);
 

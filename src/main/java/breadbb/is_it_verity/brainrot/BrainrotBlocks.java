@@ -32,13 +32,13 @@ public final class BrainrotBlocks {
 	}
 
 	public static DeferredBlock<Block> register(String name) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new VerityBlock(defaultSettings()));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, id -> new VerityBlock(defaultSettings().setId(ResourceKey.create(Registries.BLOCK, id))));
 
 		return withItem(block);
 	}
 
 	public static DeferredBlock<Block> registerTall(String name, int height) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new ObesityBlock(defaultSettings(), 1, height, 1));
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, id -> new ObesityBlock(defaultSettings().setId(ResourceKey.create(Registries.BLOCK, id)), 1, height, 1));
 
 		return withItem(block);
 	}
@@ -62,7 +62,7 @@ public final class BrainrotBlocks {
 	}
 
 	public static void init() {
-		Is_it_verity.TABS.register(TAB.location().getPath(), () -> CreativeModeTab.builder()
+		Is_it_verity.TABS.register(TAB.identifier().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.is_it_verity.brainrot"))
 				.icon(() -> new ItemStack(SAHUR_HEAD_BLOCK.get()))
 				.displayItems((context, entries) -> {

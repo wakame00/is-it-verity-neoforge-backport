@@ -9,10 +9,11 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.util.GsonHelper;
 import breadbb.is_it_verity.client.VerityGeometry;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import net.neoforged.neoforge.client.model.UnbakedModelLoader;
+import net.neoforged.neoforge.client.model.StandardModelParameters;
 
 
-public class SphereModelDeserializer implements IGeometryLoader<VerityGeometry> {
+public class SphereModelDeserializer implements UnbakedModelLoader<VerityGeometry> {
 	public static final String TEXTURE_SLOT = "sphere";
 	public static final String HORN_SLOT = "horn";
 	public static final String EYE_SLOT = "eye";
@@ -36,7 +37,7 @@ public class SphereModelDeserializer implements IGeometryLoader<VerityGeometry> 
 				0.05F, 0.5F);
 		float outline = Math.clamp(json.has("outline") ? json.get("outline").getAsFloat() : DEFAULT_OUTLINE,
 				0.0F, radius * 0.5F);
-        return new VerityGeometry(new SphereGeometry(TEXTURE_SLOT, HORN_SLOT, rings, segments, radius,
+        return new VerityGeometry(StandardModelParameters.parse(json, context), new SphereGeometry(TEXTURE_SLOT, HORN_SLOT, rings, segments, radius,
                 outline, horns(json), eyes(json))::emit);
     }
 
