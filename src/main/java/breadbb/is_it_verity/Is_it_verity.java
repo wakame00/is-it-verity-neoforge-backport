@@ -11,6 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import breadbb.is_it_verity.brainrot.BrainrotBlocks;
 import breadbb.is_it_verity.emoji.EmojiBlocks;
+import breadbb.is_it_verity.custom.PngVerity;
 import breadbb.is_it_verity.gdfaces.GdFaceBlocks;
 import breadbb.is_it_verity.player.PlayerBlocks;
 import breadbb.is_it_verity.social_media.SocialMediaBlocks;
@@ -35,6 +36,7 @@ public class Is_it_verity {
 		WordleBlocks.init();
 		GdFaceBlocks.init();
 		EmojiBlocks.init();
+		PngVerity.init(bus);
 	    BLOCKS.register(bus);
 	    ITEMS.register(bus);
 	    TABS.register(bus);

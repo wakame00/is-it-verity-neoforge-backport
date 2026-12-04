@@ -1,6 +1,13 @@
 package breadbb.is_it_verity.client;
 
 import breadbb.is_it_verity.Is_it_verity;
+import breadbb.is_it_verity.custom.PngVerity;
+import breadbb.is_it_verity.client.custom.PngVerityRenderer;
+import breadbb.is_it_verity.client.custom.PngVerityItemRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import breadbb.is_it_verity.client.mesh.MeshModelDeserializer;
 import breadbb.is_it_verity.client.sphere.SphereModelDeserializer;
 import breadbb.is_it_verity.client.gdfaces.GdFaceRenderer;
@@ -22,5 +29,21 @@ public final class Is_it_verityClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(GdFaceBlocks.BLOCK_ENTITY.get(), GdFaceRenderer::new);
+        event.registerBlockEntityRenderer(PngVerity.ENTITY.get(), PngVerityRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerItemRenderer(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            private BlockEntityWithoutLevelRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new PngVerityItemRenderer(Minecraft.getInstance());
+                }
+                return renderer;
+            }
+        }, PngVerity.BLOCK.get().asItem());
     }
 }

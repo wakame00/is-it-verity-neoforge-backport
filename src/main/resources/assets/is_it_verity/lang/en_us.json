@@ -9247,5 +9247,7 @@
   "subtitles.is_it_verity.gd_normal": "Normal rated",
   "subtitles.is_it_verity.gd_unrated": "Unrated rated",
   "block.is_it_verity.the_ham": "The Ham",
-  "item.is_it_verity.the_ham": "The Ham"
+  "item.is_it_verity.the_ham": "The Ham",
+  "block.is_it_verity.png_verity": "Custom Verity",
+  "item.is_it_verity.png_verity.variant": "Verity (%s)"
 }

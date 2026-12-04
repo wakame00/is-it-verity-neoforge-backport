@@ -77,3 +77,11 @@ Suggest new features at [the issue tracker](https://github.com/genizy/is-it-veri
 This source targets Minecraft 1.21.1, NeoForge 21.1.268 or later in the 21.1 series, and Java 21. Put the built JAR in the NeoForge instance's `mods` directory. Build it from source with `gradlew.bat build` on Windows or `./gradlew build` on Linux/macOS.
 
 This is an unofficial NeoForge backport of [genizy/is-it-verity](https://github.com/genizy/is-it-verity). The original project and its contributors are credited in [LICENSE.txt](LICENSE.txt). The backport code is available under the MIT License. The repository also retains the upstream artwork and audio, including assets based on third-party material. The MIT notice does not grant rights held by third parties.
+
+### Custom Verity PNGs (experimental)
+
+Place PNG files in `config/is_it_verity/variants/` and start the world or restart the server. Use lowercase letters, digits, underscores or hyphens in names such as `my_verity.png`. The name becomes the variant ID. Keep the same name when you replace the image for blocks already placed in a world.
+
+The server sends available PNGs when players connect. Every player needs the same mod build. Find synced variants in the Verity creative tab. Placed blocks, drops and pick-block preserve the variant ID. If a PNG is removed, blocks with that ID display the standard Verity image. The normal Verity texture layout works for custom images.
+
+Each PNG can be up to 512 × 512 pixels and 256 KiB. The catalog accepts up to 64 PNGs and 768 KiB in total. Only the server's config folder is read in multiplayer. In single-player the integrated server reads the local config folder.
