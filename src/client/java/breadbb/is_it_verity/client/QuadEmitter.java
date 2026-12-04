@@ -9,15 +9,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.pipeline.QuadBakingVertexConsumer;
+import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
+import net.minecraftforge.client.model.pipeline.QuadBakingVertexConsumer;
 
 public final class QuadEmitter {
     private final IGeometryBakingContext context;
     private final Function<Material, TextureAtlasSprite> sprites;
     private final Transformation rotation;
-    private final SimpleBakedModel.Builder model;
-    private final QuadBakingVertexConsumer baker = new QuadBakingVertexConsumer();
+    private final QuadBakingVertexConsumer baker;
     private final Vector3f[] positions = new Vector3f[4];
     private final Vector3f[] normals = new Vector3f[4];
     private final float[] u = new float[4];
@@ -29,7 +28,7 @@ public final class QuadEmitter {
         this.context = context;
         this.sprites = sprites;
         this.rotation = rotation;
-        this.model = model;
+        this.baker = new QuadBakingVertexConsumer(model::addUnculledFace);
         Arrays.fill(colors, -1);
         // Vanilla shades baked quads by cardinal direction, creating hard bands on curved surfaces.
         baker.setShade(false);
@@ -70,21 +69,23 @@ public final class QuadEmitter {
     public void emit(TextureAtlasSprite sprite) {
         baker.setSprite(sprite);
         Vector3f averageNormal = new Vector3f();
+        for (Vector3f normal : normals) {
+            rotation.getMatrix().transformDirection(normal);
+            averageNormal.add(normal);
+        }
+        baker.setDirection(Direction.getNearest(averageNormal.x, averageNormal.y, averageNormal.z));
         for (int index = 0; index < 4; index++) {
             Vector3f pos = positions[index].sub(0.5F, 0.5F, 0.5F);
             rotation.getMatrix().transformPosition(pos);
             pos.add(0.5F, 0.5F, 0.5F);
             Vector3f normal = normals[index];
-            rotation.getMatrix().transformDirection(normal);
-            averageNormal.add(normal);
             int color = colors[index];
-            baker.addVertex(pos.x, pos.y, pos.z)
-                    .setNormal(normal.x, normal.y, normal.z)
-                    .setColor(color >> 16 & 255, color >> 8 & 255, color & 255, color >>> 24)
-                    .setUv(sprite.getU(u[index]), sprite.getV(v[index]));
+            baker.vertex(pos.x, pos.y, pos.z)
+                    .color(color >> 16 & 255, color >> 8 & 255, color & 255, color >>> 24)
+                    .uv(sprite.getU(u[index] * 16), sprite.getV(v[index] * 16))
+                    .normal(normal.x, normal.y, normal.z)
+                    .endVertex();
         }
-        baker.setDirection(Direction.getNearest(averageNormal.x, averageNormal.y, averageNormal.z));
-        model.addUnculledFace(baker.bakeQuad());
         Arrays.fill(colors, -1);
     }
 }

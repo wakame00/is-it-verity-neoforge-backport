@@ -55,7 +55,7 @@ public class GdFaceBlock extends VerityBlock implements EntityBlock {
 	}
 
 	@Override
-	protected RenderShape getRenderShape(BlockState state) {
+	public RenderShape getRenderShape(BlockState state) {
 		return state.getValue(LOOKING) ? RenderShape.INVISIBLE : RenderShape.MODEL;
 	}
 /*

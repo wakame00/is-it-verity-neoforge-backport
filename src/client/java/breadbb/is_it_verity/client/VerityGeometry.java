@@ -10,13 +10,14 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.model.geometry.IGeometryBakingContext;
+import net.minecraftforge.client.model.geometry.IUnbakedGeometry;
 
 public record VerityGeometry(Consumer<QuadEmitter> geometry) implements IUnbakedGeometry<VerityGeometry> {
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker,
-            Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides) {
+            Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides, ResourceLocation modelLocation) {
         var model = new SimpleBakedModel.Builder(false, context.useBlockLight(),
                 context.isGui3d(), context.getTransforms(), overrides);
         model.particle(sprites.apply(context.getMaterial("particle")));

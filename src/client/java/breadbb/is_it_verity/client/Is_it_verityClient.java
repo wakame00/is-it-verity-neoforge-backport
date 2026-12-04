@@ -5,18 +5,18 @@ import breadbb.is_it_verity.client.mesh.MeshModelDeserializer;
 import breadbb.is_it_verity.client.sphere.SphereModelDeserializer;
 import breadbb.is_it_verity.client.gdfaces.GdFaceRenderer;
 import breadbb.is_it_verity.gdfaces.GdFaceBlocks;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 
-@EventBusSubscriber(modid = Is_it_verity.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Is_it_verity.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class Is_it_verityClient {
     @SubscribeEvent
     public static void registerLoaders(ModelEvent.RegisterGeometryLoaders event) {
-        event.register(Is_it_verity.id("mesh"), new MeshModelDeserializer());
-        event.register(Is_it_verity.id("sphere"), new SphereModelDeserializer());
+        event.register("mesh", new MeshModelDeserializer());
+        event.register("sphere", new SphereModelDeserializer());
     }
 
     @SubscribeEvent

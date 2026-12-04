@@ -9,7 +9,7 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.util.GsonHelper;
 import breadbb.is_it_verity.client.VerityGeometry;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import net.minecraftforge.client.model.geometry.IGeometryLoader;
 
 
 public class SphereModelDeserializer implements IGeometryLoader<VerityGeometry> {
@@ -32,9 +32,9 @@ public class SphereModelDeserializer implements IGeometryLoader<VerityGeometry> 
 	public VerityGeometry read(JsonObject json, JsonDeserializationContext context) {
 		int rings = Math.max(2, json.has("rings") ? json.get("rings").getAsInt() : DEFAULT_RINGS);
 		int segments = Math.max(3, json.has("segments") ? json.get("segments").getAsInt() : DEFAULT_SEGMENTS);
-		float radius = Math.clamp(json.has("radius") ? json.get("radius").getAsFloat() : DEFAULT_RADIUS,
+		float radius = net.minecraft.util.Mth.clamp(json.has("radius") ? json.get("radius").getAsFloat() : DEFAULT_RADIUS,
 				0.05F, 0.5F);
-		float outline = Math.clamp(json.has("outline") ? json.get("outline").getAsFloat() : DEFAULT_OUTLINE,
+		float outline = net.minecraft.util.Mth.clamp(json.has("outline") ? json.get("outline").getAsFloat() : DEFAULT_OUTLINE,
 				0.0F, radius * 0.5F);
         return new VerityGeometry(new SphereGeometry(TEXTURE_SLOT, HORN_SLOT, rings, segments, radius,
                 outline, horns(json), eyes(json))::emit);
@@ -50,16 +50,16 @@ public class SphereModelDeserializer implements IGeometryLoader<VerityGeometry> 
 		for (JsonElement element : GsonHelper.getAsJsonArray(json, "horns")) {
 			JsonObject horn = element.getAsJsonObject();
 			float tilt = GsonHelper.getAsFloat(horn, "tilt", DEFAULT_TILT);
-			float width = Math.clamp(GsonHelper.getAsFloat(horn, "width", DEFAULT_WIDTH), 0.01F, 0.5F);
+			float width = net.minecraft.util.Mth.clamp(GsonHelper.getAsFloat(horn, "width", DEFAULT_WIDTH), 0.01F, 0.5F);
 
 			horns.add(new SphereGeometry.Horn(
 					GsonHelper.getAsFloat(horn, "around", 0.0F),
 					tilt,
 					GsonHelper.getAsFloat(horn, "aim", tilt),
-					Math.clamp(GsonHelper.getAsFloat(horn, "length", DEFAULT_LENGTH), 0.0F, 0.5F),
+					net.minecraft.util.Mth.clamp(GsonHelper.getAsFloat(horn, "length", DEFAULT_LENGTH), 0.0F, 0.5F),
 					width,
-					Math.clamp(GsonHelper.getAsFloat(horn, "thickness", width), 0.01F, 0.5F),
-					Math.clamp(GsonHelper.getAsFloat(horn, "taper", 0.0F), 0.0F, 0.95F),
+					net.minecraft.util.Mth.clamp(GsonHelper.getAsFloat(horn, "thickness", width), 0.01F, 0.5F),
+					net.minecraft.util.Mth.clamp(GsonHelper.getAsFloat(horn, "taper", 0.0F), 0.0F, 0.95F),
 					colour(GsonHelper.getAsString(horn, "color", ""))
 			));
 		}
@@ -80,8 +80,8 @@ public class SphereModelDeserializer implements IGeometryLoader<VerityGeometry> 
 			eyes.add(new SphereGeometry.Eye(
 					GsonHelper.getAsFloat(eye, "around", 0.0F),
 					GsonHelper.getAsFloat(eye, "tilt", 0.0F),
-					Math.clamp(GsonHelper.getAsFloat(eye, "size", DEFAULT_SIZE), 0.01F, 0.5F),
-					Math.clamp(GsonHelper.getAsFloat(eye, "sink", DEFAULT_SINK), 0.0F, 1.5F),
+					net.minecraft.util.Mth.clamp(GsonHelper.getAsFloat(eye, "size", DEFAULT_SIZE), 0.01F, 0.5F),
+					net.minecraft.util.Mth.clamp(GsonHelper.getAsFloat(eye, "sink", DEFAULT_SINK), 0.0F, 1.5F),
 					GsonHelper.getAsString(eye, "texture", EYE_SLOT)
 			));
 		}

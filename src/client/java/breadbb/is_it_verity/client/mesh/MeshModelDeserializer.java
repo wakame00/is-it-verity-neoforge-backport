@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.util.GsonHelper;
 import breadbb.is_it_verity.client.VerityGeometry;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
+import net.minecraftforge.client.model.geometry.IGeometryLoader;
 
 
 public class MeshModelDeserializer implements IGeometryLoader<VerityGeometry> {

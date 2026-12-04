@@ -61,7 +61,7 @@ public class ObesityBlock extends Block {
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
 		super.onRemove(state, level, pos, replacement, moved);
 		if (level.isClientSide || state.is(replacement.getBlock())) {
 			return;

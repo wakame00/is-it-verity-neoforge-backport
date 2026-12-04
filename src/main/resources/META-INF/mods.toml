@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[4,)"
+loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="is_it_verity"
@@ -9,14 +9,14 @@ authors="mrTickles / breadbb / genizy"
 description="Decorative blocks inspired by NathanLive and CubixTube."
 logoFile="assets/is_it_verity/icon.png"
 [[dependencies.is_it_verity]]
-modId="neoforge"
-type="required"
-versionRange="[21.1.268,21.2)"
+modId="forge"
+mandatory=true
+versionRange="[47.4.28,48)"
 ordering="NONE"
 side="BOTH"
 [[dependencies.is_it_verity]]
 modId="minecraft"
-type="required"
-versionRange="[1.21.1]"
+mandatory=true
+versionRange="[1.20.1]"
 ordering="NONE"
 side="BOTH"

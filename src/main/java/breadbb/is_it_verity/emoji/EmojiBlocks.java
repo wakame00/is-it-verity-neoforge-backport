@@ -18,13 +18,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import breadbb.is_it_verity.Is_it_verity;
-import net.neoforged.neoforge.registries.DeferredBlock;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class EmojiBlocks {
 	private static final Logger LOGGER = LogUtils.getLogger();
@@ -46,7 +48,7 @@ public final class EmojiBlocks {
 			JsonObject category = element.getAsJsonObject();
 			String categoryId = category.get("id").getAsString();
 			JsonArray names = category.getAsJsonArray("blocks");
-			List<DeferredBlock<Block>> blocks = new ArrayList<>(names.size());
+			List<RegistryObject<Block>> blocks = new ArrayList<>(names.size());
 
 			for (JsonElement name : names) {
 				blocks.add(register(name.getAsString()));
@@ -63,15 +65,15 @@ public final class EmojiBlocks {
 		LOGGER.info("Registered {} emoji blocks", count);
 	}
 
-	private static DeferredBlock<Block> register(String name) {
-		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new Block(settings()));
+	private static RegistryObject<Block> register(String name) {
+		RegistryObject<Block> block = Is_it_verity.BLOCKS.register(name, () -> new Block(settings()));
 
-		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
+		Is_it_verity.ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));
 
 		return block;
 	}
 
-	private static void registerTab(String categoryId, List<DeferredBlock<Block>> blocks) {
+	private static void registerTab(String categoryId, List<RegistryObject<Block>> blocks) {
 		String key = "emoji_" + categoryId;
 		ResourceKey<CreativeModeTab> tabKey =
 				ResourceKey.create(Registries.CREATIVE_MODE_TAB, Is_it_verity.id(key));
@@ -80,7 +82,7 @@ public final class EmojiBlocks {
 				.title(Component.translatable("itemGroup." + Is_it_verity.MOD_ID + "." + key))
 				.icon(() -> new ItemStack(blocks.get(0).get()))
 				.displayItems((context, entries) -> {
-					for (DeferredBlock<Block> block : blocks) {
+					for (RegistryObject<Block> block : blocks) {
 						entries.accept(block.get());
 					}
 				})

@@ -32,12 +32,12 @@ public class ObesityFillerBlock extends Block {
 	}
 
 	@Override
-	protected RenderShape getRenderShape(BlockState state) {
+	public RenderShape getRenderShape(BlockState state) {
 		return RenderShape.INVISIBLE;
 	}
 
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		if (!level.isClientSide && player.isCreative()) {
 			BlockPos base = base(state, pos);
 
@@ -46,11 +46,11 @@ public class ObesityFillerBlock extends Block {
 			}
 		}
 
-		return super.playerWillDestroy(level, pos, state, player);
+		super.playerWillDestroy(level, pos, state, player);
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moved) {
 		super.onRemove(state, level, pos, replacement, moved);
 		if (level.isClientSide || state.is(replacement.getBlock())) {
 			return;
