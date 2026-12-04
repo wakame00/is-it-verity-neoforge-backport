@@ -26,10 +26,10 @@ public class GdFaceBlock extends VerityBlock implements EntityBlock {
 	public static final int TURN_TICKS = 5;
 	public static final int RETURN_TICKS = 8;
 
-	private final SoundEvent sound;
+	private final java.util.function.Supplier<SoundEvent> sound;
 	private final int soundTicks;
 
-	public GdFaceBlock(Properties settings, SoundEvent sound, int soundTicks) {
+	public GdFaceBlock(Properties settings, java.util.function.Supplier<SoundEvent> sound, int soundTicks) {
 		super(settings);
 		this.sound = sound;
 		this.soundTicks = soundTicks;
@@ -37,7 +37,7 @@ public class GdFaceBlock extends VerityBlock implements EntityBlock {
 	}
 
 	public SoundEvent sound() {
-		return sound;
+		return sound.get();
 	}
 
 	public int soundTicks() {
@@ -62,7 +62,7 @@ public class GdFaceBlock extends VerityBlock implements EntityBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
 			BlockHitResult hit) {
-		if (level.isClientSide()) {
+		if (level.isClientSide) {
 			return InteractionResult.SUCCESS;
 		}
 

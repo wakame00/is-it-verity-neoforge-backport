@@ -10,7 +10,7 @@ public class GdFaceBlockEntity extends BlockEntity {
 	private long lookEnd;
 
 	public GdFaceBlockEntity(BlockPos pos, BlockState state) {
-		super(GdFaceBlocks.BLOCK_ENTITY, pos, state);
+		super(GdFaceBlocks.BLOCK_ENTITY.get(), pos, state);
 	}
 
 	public long lookEnd() {

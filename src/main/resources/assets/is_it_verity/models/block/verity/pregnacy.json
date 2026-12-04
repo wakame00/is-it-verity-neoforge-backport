@@ -1,5 +1,5 @@
 {
-  "fabric:type": "is_it_verity:mesh",
+  "loader": "is_it_verity:mesh",
   "parent": "is_it_verity:block/base/verity_base",
   "textures": {
     "skin": "is_it_verity:block/verity/verity",

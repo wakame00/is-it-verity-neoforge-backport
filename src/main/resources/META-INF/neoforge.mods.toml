@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="is_it_verity"
+version="${file.jarVersion}"
+displayName="Is It Verity?"
+authors="mrTickles / breadbb / genizy"
+description="Decorative blocks inspired by NathanLive and CubixTube."
+logoFile="assets/is_it_verity/icon.png"
+[[dependencies.is_it_verity]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.is_it_verity]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

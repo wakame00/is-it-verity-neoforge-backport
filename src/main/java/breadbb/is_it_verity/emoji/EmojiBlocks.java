@@ -14,23 +14,17 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-
 import breadbb.is_it_verity.Is_it_verity;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 public final class EmojiBlocks {
 	private static final Logger LOGGER = LogUtils.getLogger();
@@ -52,7 +46,7 @@ public final class EmojiBlocks {
 			JsonObject category = element.getAsJsonObject();
 			String categoryId = category.get("id").getAsString();
 			JsonArray names = category.getAsJsonArray("blocks");
-			List<Block> blocks = new ArrayList<>(names.size());
+			List<DeferredBlock<Block>> blocks = new ArrayList<>(names.size());
 
 			for (JsonElement name : names) {
 				blocks.add(register(name.getAsString()));
@@ -69,36 +63,25 @@ public final class EmojiBlocks {
 		LOGGER.info("Registered {} emoji blocks", count);
 	}
 
-	private static Block register(String name) {
-		Identifier id = Is_it_verity.id(name);
+	private static DeferredBlock<Block> register(String name) {
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new Block(settings()));
 
-		Block block = Registry.register(
-				BuiltInRegistries.BLOCK,
-				id,
-				new Block(settings().setId(ResourceKey.create(Registries.BLOCK, id)))
-		);
-
-		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
-		Registry.register(
-				BuiltInRegistries.ITEM,
-				itemKey,
-				new BlockItem(block, new Item.Properties().setId(itemKey))
-		);
+		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
 		return block;
 	}
 
-	private static void registerTab(String categoryId, List<Block> blocks) {
+	private static void registerTab(String categoryId, List<DeferredBlock<Block>> blocks) {
 		String key = "emoji_" + categoryId;
 		ResourceKey<CreativeModeTab> tabKey =
 				ResourceKey.create(Registries.CREATIVE_MODE_TAB, Is_it_verity.id(key));
 
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, FabricCreativeModeTab.builder()
+		Is_it_verity.TABS.register(tabKey.location().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup." + Is_it_verity.MOD_ID + "." + key))
-				.icon(() -> new ItemStack(blocks.get(0)))
+				.icon(() -> new ItemStack(blocks.get(0).get()))
 				.displayItems((context, entries) -> {
-					for (Block block : blocks) {
-						entries.accept(block);
+					for (DeferredBlock<Block> block : blocks) {
+						entries.accept(block.get());
 					}
 				})
 				.build());

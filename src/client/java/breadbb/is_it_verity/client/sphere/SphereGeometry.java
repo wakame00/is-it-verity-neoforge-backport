@@ -1,27 +1,16 @@
 package breadbb.is_it_verity.client.sphere;
 
+import breadbb.is_it_verity.client.QuadEmitter;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+
 import java.util.List;
 
-import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.resources.model.sprite.TextureSlots;
 
-import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableMesh;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
-import net.fabricmc.fabric.api.client.renderer.v1.model.MeshQuadCollection;
-import net.fabricmc.fabric.api.client.renderer.v1.model.ModelStateHelper;
 
-import breadbb.is_it_verity.client.Materials;
 
 public record SphereGeometry(String textureSlot, String hornSlot, int rings, int segments, float radius,
 		float outline, List<SphereGeometry.Horn> horns,
-		List<SphereGeometry.Eye> eyes) implements UnbakedGeometry {
+		List<SphereGeometry.Eye> eyes) {
 	public record Horn(float around, float tilt, float aim, float length, float width, float thickness,
 			float taper, int color) {
 	}
@@ -35,26 +24,16 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 	private static final int EYE_RINGS = 8;
 	private static final int EYE_SEGMENTS = 16;
 
-	@Override
-	public QuadCollection bake(TextureSlots textures, ModelBaker baker, ModelState settings, ModelDebugName name) {
-		Material material = textures.getMaterial(textureSlot);
-
-		Material.Baked sprite = Materials.bake(baker, material, name);
-
-		Material hornMaterial = textures.getMaterial(hornSlot);
-		Material.Baked hornSprite = hornMaterial == null ? sprite : Materials.bake(baker, hornMaterial, name);
-
-		MutableMesh mesh = Renderer.get().mutableMesh();
-		QuadEmitter emitter = mesh.emitter();
-		emitter.pushTransform(ModelStateHelper.asQuadTransform(settings, baker.materials()));
+	public void emit(QuadEmitter emitter) {
+		TextureAtlasSprite sprite = emitter.sprite(textureSlot);
+		TextureAtlasSprite hornSprite = emitter.sprite(hornSlot, sprite);
 
 		float shell = outline > 0.0F ? Math.max(0.05F, radius - outline) : radius;
 
 		build(emitter, sprite, CENTER, CENTER, CENTER, shell, rings, segments, false);
 
 		for (Eye eye : eyes) {
-			Material lens = textures.getMaterial(eye.slot());
-			Material.Baked baked = lens == null ? sprite : Materials.bake(baker, lens, name);
+			TextureAtlasSprite baked = emitter.sprite(eye.slot(), sprite);
 			float[] spot = direction(eye.around(), eye.tilt());
 			float reach = shell * eye.sink();
 
@@ -74,9 +53,6 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 				spike(emitter, hornSprite, horn, shell, outline, OUTLINE_COLOR, true);
 			}
 		}
-
-		emitter.popTransform();
-		return new MeshQuadCollection(mesh.immutableCopy());
 	}
 
 	private float[] direction(float around, float tilt) {
@@ -90,7 +66,7 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 		};
 	}
 
-	private void build(QuadEmitter emitter, Material.Baked sprite, float originX, float originY, float originZ,
+	private void build(QuadEmitter emitter, TextureAtlasSprite sprite, float originX, float originY, float originZ,
 			float scale, int bands, int slices, boolean inward) {
 		for (int ring = 0; ring < bands; ring++) {
 			float theta0 = (float) (Math.PI * ring / bands);
@@ -113,9 +89,7 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 					vertex(emitter, 3, theta1, phi0, originX, originY, originZ, scale, false);
 				}
 
-				emitter.cullFace(null)
-						.materialBake(sprite, MutableQuadView.BAKE_NORMALIZED)
-						.emit();
+				emitter.emit(sprite);
 			}
 		}
 	}
@@ -133,7 +107,7 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 				.uv(index, 1.0F - phi / (float) (2.0 * Math.PI), theta / (float) Math.PI);
 	}
 
-	private void spike(QuadEmitter emitter, Material.Baked sprite, Horn horn, float shell, float grow,
+	private void spike(QuadEmitter emitter, TextureAtlasSprite sprite, Horn horn, float shell, float grow,
 			int color, boolean inward) {
 		double around = Math.toRadians(horn.around());
 		double tilt = Math.toRadians(horn.tilt());
@@ -205,9 +179,7 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 			}
 
 			emitter.color(color, color, color, color);
-			emitter.cullFace(null)
-					.materialBake(sprite, MutableQuadView.BAKE_NORMALIZED)
-					.emit();
+			emitter.emit(sprite);
 
 			if (taper <= 0.0F) {
 				continue;
@@ -229,9 +201,7 @@ public record SphereGeometry(String textureSlot, String hornSlot, int rings, int
 			}
 
 			emitter.color(color, color, color, color);
-			emitter.cullFace(null)
-					.materialBake(sprite, MutableQuadView.BAKE_NORMALIZED)
-					.emit();
+			emitter.emit(sprite);
 		}
 	}
 

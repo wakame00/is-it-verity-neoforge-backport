@@ -71,3 +71,9 @@ Suggest new player heads at [the issue tracker](https://github.com/genizy/is-it-
 
 
 Suggest new features at [the issue tracker](https://github.com/genizy/is-it-verity/issues)
+
+## NeoForge 1.21.1 backport
+
+This source targets Minecraft 1.21.1, NeoForge 21.1.268 or later in the 21.1 series, and Java 21. Put the built JAR in the NeoForge instance's `mods` directory. Build it from source with `gradlew.bat build` on Windows or `./gradlew build` on Linux/macOS.
+
+This is an unofficial NeoForge backport of [genizy/is-it-verity](https://github.com/genizy/is-it-verity). The original project and its contributors are credited in [LICENSE.txt](LICENSE.txt). The backport code is available under the MIT License. The repository also retains the upstream artwork and audio, including assets based on third-party material. The MIT notice does not grant rights held by third parties.

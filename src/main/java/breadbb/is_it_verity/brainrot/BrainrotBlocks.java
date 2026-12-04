@@ -3,71 +3,48 @@ package breadbb.is_it_verity.brainrot;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-
 import breadbb.is_it_verity.Is_it_verity;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import breadbb.is_it_verity.obesity.ObesityBlock;
 import breadbb.is_it_verity.sphere.VerityBlock;
 
 public final class BrainrotBlocks {
-	private static final List<Block> REGISTERED = new ArrayList<>();
+	private static final List<DeferredBlock<Block>> REGISTERED = new ArrayList<>();
 
 	public static final ResourceKey<CreativeModeTab> TAB =
 			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Is_it_verity.id("brainrot"));
 
-	public static final Block SAHUR_BLOCK = registerTall("tung_tung_tung_sahur", 2);
-	public static final Block SAHUR_HEAD_BLOCK = register("tung_tung_tung_sahur_head");
-	public static final Block GUBBY_BLOCK = register("gubby");
-	public static final Block THE_HAM_BLOCK = register("the_ham");
+	public static final DeferredBlock<Block> SAHUR_BLOCK = registerTall("tung_tung_tung_sahur", 2);
+	public static final DeferredBlock<Block> SAHUR_HEAD_BLOCK = register("tung_tung_tung_sahur_head");
+	public static final DeferredBlock<Block> GUBBY_BLOCK = register("gubby");
+	public static final DeferredBlock<Block> THE_HAM_BLOCK = register("the_ham");
 
 	private BrainrotBlocks() {
 	}
 
-	public static Block register(String name) {
-		Identifier id = Is_it_verity.id(name);
+	public static DeferredBlock<Block> register(String name) {
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new VerityBlock(defaultSettings()));
 
-		Block block = Registry.register(
-				BuiltInRegistries.BLOCK,
-				id,
-				new VerityBlock(defaultSettings().setId(ResourceKey.create(Registries.BLOCK, id)))
-		);
-
-		return withItem(id, block);
+		return withItem(block);
 	}
 
-	public static Block registerTall(String name, int height) {
-		Identifier id = Is_it_verity.id(name);
+	public static DeferredBlock<Block> registerTall(String name, int height) {
+		DeferredBlock<Block> block = Is_it_verity.BLOCKS.register(name, () -> new ObesityBlock(defaultSettings(), 1, height, 1));
 
-		Block block = Registry.register(
-				BuiltInRegistries.BLOCK,
-				id,
-				new ObesityBlock(defaultSettings().setId(ResourceKey.create(Registries.BLOCK, id)), 1, height, 1)
-		);
-
-		return withItem(id, block);
+		return withItem(block);
 	}
 
-	private static Block withItem(Identifier id, Block block) {
-		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
-		Registry.register(
-				BuiltInRegistries.ITEM,
-				itemKey,
-				new BlockItem(block, new Item.Properties().setId(itemKey))
-		);
+	private static DeferredBlock<Block> withItem(DeferredBlock<Block> block) {
+		Is_it_verity.ITEMS.registerSimpleBlockItem(block);
 
 		REGISTERED.add(block);
 		return block;
@@ -80,17 +57,17 @@ public final class BrainrotBlocks {
 				.noOcclusion();
 	}
 
-	public static List<Block> registered() {
+	public static List<DeferredBlock<Block>> registered() {
 		return List.copyOf(REGISTERED);
 	}
 
 	public static void init() {
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB, FabricCreativeModeTab.builder()
+		Is_it_verity.TABS.register(TAB.location().getPath(), () -> CreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.is_it_verity.brainrot"))
-				.icon(() -> new ItemStack(SAHUR_HEAD_BLOCK))
+				.icon(() -> new ItemStack(SAHUR_HEAD_BLOCK.get()))
 				.displayItems((context, entries) -> {
-					for (Block block : REGISTERED) {
-						entries.accept(block);
+					for (DeferredBlock<Block> block : REGISTERED) {
+						entries.accept(block.get());
 					}
 				})
 				.build());
